@@ -13,6 +13,9 @@ jobs:
   test:
     name: Run Tests
     runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.check_version.outputs.should_release }}
+      version: ${{ steps.check_version.outputs.version }}
 
     steps:
       - name: Checkout code
@@ -29,10 +32,33 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Tag release version on main
-        if: github.ref == 'refs/heads/main'
+      - name: Check if version changed
+        id: check_version
         run: |
           VERSION="v$(node -p "require('./package.json').version")"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Manual workflow_dispatch — triggering release for $VERSION."
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "Tag $VERSION already exists — skipping release build."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+          else
+            EXIT_CODE=$?
+            if [ "$EXIT_CODE" -eq 2 ]; then
+              echo "New version $VERSION detected — triggering release build."
+              echo "should_release=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "git ls-remote failed with exit code $EXIT_CODE" >&2
+              exit "$EXIT_CODE"
+            fi
+          fi
+
+      - name: Tag release version on main
+        if: github.ref == 'refs/heads/main' && steps.check_version.outputs.should_release == 'true'
+        run: |
+          VERSION="${{ steps.check_version.outputs.version }}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -f "$VERSION"
@@ -40,6 +66,7 @@ jobs:
 
   build:
     needs: test
+    if: needs.test.outputs.should_release == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
