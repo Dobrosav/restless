@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@config "../tailwind.config.js";
+@config "../tailwind.config.mjs";
 
 /*
   Tailwind v4 puts utilities inside a cascade layer. Unlayered CSS always wins

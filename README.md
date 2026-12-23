@@ -18,8 +18,8 @@ A Postman alternative built with Electron, React, and TypeScript. Features Bruno
 
 ## Prerequisites
 
-- Node.js 18+
-- npm 9+
+- Node.js 22+ (CI uses Node 24)
+- npm 10+
 
 ## Installation
 
@@ -81,12 +81,12 @@ npm run test:coverage
 npm run electron:build:win
 ```
 
-### macOS (.dmg)
+### macOS (.zip)
 ```bash
 npm run electron:build:mac
 ```
 
-### Linux (.AppImage)
+### Linux (.AppImage, .deb)
 ```bash
 npm run electron:build:linux
 ```
@@ -134,7 +134,7 @@ Requests can be exported as Postman collection JSON for use in Postman.
 ## Project Structure
 
 ```
-api-client/
+restless/
 ├── electron/           # Electron main process
 │   ├── main.ts         # App window, IPC handlers
 │   └── preload.ts      # File system API
@@ -161,7 +161,7 @@ api-client/
 - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS
 - **Editor**: Monaco Editor
 - **HTTP Client**: Axios
-- **Desktop**: Electron 40
+- **Desktop**: Electron 43
 - **Build**: electron-builder
 
 ## License
